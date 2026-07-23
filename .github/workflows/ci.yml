@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+
+env:
+  BAOS_NODE_ENV: test
+  BAOS_PORT: '3000'
+  BAOS_WORKERS_PORT: '3001'
+  BAOS_DATABASE_URL: postgresql://baos:baos@localhost:5433/baos?schema=public
+  BAOS_REDIS_URL: redis://localhost:6379
+  BAOS_LOG_LEVEL: silent
+  BAOS_LOG_PRETTY: 'false'
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: baos
+          POSTGRES_PASSWORD: baos
+          POSTGRES_DB: baos
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U baos -d baos"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm db:generate
+
+      - name: Run migrations
+        run: pnpm db:migrate:deploy
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build
+        run: pnpm build
+
+      - name: Test
+        run: pnpm test
+
+      - name: E2E health (API)
+        run: pnpm --filter @baos/api test:e2e

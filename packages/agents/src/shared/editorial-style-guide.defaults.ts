@@ -1,0 +1,72 @@
+import type { EditorialStyleGuide } from '@baos/domain';
+
+/** Default Box Aberto editorial style guide — mirrors configs/tenants/box-aberto/editorial-style-guide.v1.yaml */
+export const BOX_ABERTO_EDITORIAL_STYLE_GUIDE_V1: EditorialStyleGuide = {
+  version: '1.0.0',
+  tenant: 'box-aberto',
+  voice: [
+    'análise curta',
+    'frase forte',
+    'ritmo de carrossel',
+    'técnico sem parecer aula',
+    'provocativo sem clickbait',
+    'direto',
+    'sem enchimento',
+  ],
+  forbiddenPhrases: [
+    'Neste carrossel',
+    'Vamos explorar',
+    'Confira',
+    'Fique atento',
+    'Alta velocidade',
+    'Cada segundo conta',
+    'É essencial entender',
+    'Moldaram os resultados',
+    'Impactou diretamente',
+    'Desempenhou um papel crucial',
+    'Foi decisivo',
+    'Neste carrossel vamos explorar',
+    'Decisão crucial',
+    'Siga o Box Aberto',
+    'Siga-nos para mais análises',
+    'Acompanhe',
+    'conquistou sua primeira vitória',
+    'foram decisivas',
+    'impactou a corrida',
+    'é essencial',
+  ],
+  preferredPatterns: [
+    'Russell venceu.\nMas a corrida não foi só sobre velocidade.',
+    'Verstappen chegou perto.\nMas perto não basta quando a estratégia não encaixa.',
+    'O resultado parece simples.\nA leitura da corrida não foi.',
+  ],
+  hookPatterns: [
+    'Resultado claro. Pergunta aberta.',
+    'Fato na primeira linha. Tensão na segunda.',
+    'Vitória explícita. Leitura em disputa.',
+  ],
+  slideWritingRules: {
+    slide1: 'Tensão imediata. No máximo 2 frases curtas.',
+    slide2: 'Apresenta o conflito.',
+    slide3: 'Explica o mecanismo.',
+    slide4: 'Mostra a consequência.',
+    slide5: 'Fecha com aprendizado forte e pergunta.',
+  },
+  ctaRules: [
+    'Deve gerar comentário com pergunta específica sobre a corrida.',
+    "Nunca pedir follow, inscrição ou 'mais análises'.",
+  ],
+  examplesGood: [
+    'Russell venceu.\nMas a pergunta é outra:\npor que Verstappen não conseguiu chegar?',
+    'A resposta não está só no ritmo.\nEstá na forma como a corrida foi lida.',
+    'Quando a estratégia não encaixa,\no piloto passa a correr contra o relógio.',
+    'Você acha que Verstappen perdeu no detalhe ou a Mercedes leu melhor a corrida?',
+  ],
+  examplesBad: [
+    'Como a estratégia de pit stop impactou a corrida?',
+    'Russell conquistou sua primeira vitória na Áustria.',
+    'As estratégias de pit stop foram decisivas.',
+    'Entender a estratégia de pit stop é essencial…',
+    'Siga-nos para mais análises.',
+  ],
+};

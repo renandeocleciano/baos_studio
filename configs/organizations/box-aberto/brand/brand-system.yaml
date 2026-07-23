@@ -1,0 +1,30 @@
+brand:
+  name: Box Aberto
+  primaryColor: "#E10600"
+  primaryDark: "#8B0000"
+  primaryLight: "#FF3B30"
+  backgroundDark: "#080B12"
+  backgroundPanel: "#111827"
+  textPrimary: "#FFFFFF"
+  textSecondary: "#D1D5DB"
+  accent: "#E10600"
+
+visualLanguage:
+  mood: "premium motorsport editorial"
+  contrast: "high"
+  texture: "subtle grain, asphalt, carbon fiber, pit lane shadows"
+  redUsage: "mandatory accent or dominant graphic element"
+  avoidPrimaryColors:
+    - blue
+    - teal
+    - purple
+  typography: "bold condensed editorial headline"
+  composition: "magazine cover, motorsport analysis, premium Instagram carousel"
+
+rules:
+  - Always include Box Aberto red as a visible design element.
+  - Use red bars, red gradients, red lines, red glows, red frames or red callouts.
+  - Never let blue/teal become the dominant brand color.
+  - Prefer dark motorsport editorial backgrounds.
+  - Preserve legibility of all text.
+  - Avoid generic template aesthetics.

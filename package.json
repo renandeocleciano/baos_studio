@@ -1,0 +1,46 @@
+{
+  "name": "baos-studio",
+  "private": true,
+  "version": "0.1.0",
+  "description": "BAOS Studio — autonomous editorial operations platform",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "lint": "turbo lint",
+    "test": "turbo test",
+    "typecheck": "turbo typecheck",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,yml,yaml}\"",
+    "db:generate": "pnpm --filter @baos/database db:generate",
+    "db:migrate": "dotenv -e .env -- pnpm --filter @baos/database db:migrate",
+    "db:migrate:deploy": "dotenv -e .env -- pnpm --filter @baos/database db:migrate:deploy && pnpm db:generate",
+    "db:seed": "dotenv -e .env -- tsx scripts/db-seed.ts",
+    "prepare": "husky",
+    "smoke:health": "tsx scripts/smoke-health.ts",
+    "agent:collector": "dotenv -e .env -- pnpm --filter @baos/api agent:collector"
+  },
+  "devDependencies": {
+    "@baos/eslint-config": "workspace:*",
+    "@baos/tsconfig": "workspace:*",
+    "dotenv-cli": "^8.0.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.4.3",
+    "prettier": "^3.5.3",
+    "tsx": "^4.19.3",
+    "turbo": "^2.4.4",
+    "typescript": "^5.8.2"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  }
+}

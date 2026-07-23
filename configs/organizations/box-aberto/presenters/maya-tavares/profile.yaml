@@ -1,0 +1,39 @@
+id: maya-tavares
+displayName: Maya Tavares
+version: 1.1
+role: influencer
+company: Box Aberto
+language: pt-BR
+identityLock: true
+
+configPath: configs/organizations/box-aberto/presenters/maya-tavares
+storagePath: storage/organizations/box-aberto/presenters/maya-tavares
+
+identityReferences:
+  - references/ref-01.png
+  - references/ref-02.png
+  - references/ref-03.png
+  - references/ref-04.png
+
+visualMemory:
+  enabled: true
+  generatedPath: memory/generated
+  approvedPath: memory/approved
+  rejectedPath: memory/rejected
+  cachePath: memory/cache
+  metadataPath: memory/metadata
+  useApprovedAsFutureReferences: true
+
+defaults:
+  expression: analytical
+  pose: explaining
+  outfit: black-technical-jacket
+  environment: studio-gray
+  aspectRatio: "4:5"
+
+rules:
+  neverInventPresenter: true
+  requireIdentityReferences: true
+  neverGenerateText: true
+  neverGenerateLogo: true
+  preserveIdentity: true

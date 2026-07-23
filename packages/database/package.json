@@ -1,0 +1,38 @@
+{
+  "name": "@baos/database",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "prisma": {
+    "schema": "prisma/schema.prisma"
+  },
+  "scripts": {
+    "build": "prisma generate && tsc -p tsconfig.json",
+    "lint": "eslint \"src/**/*.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.0.12",
+    "@prisma/client": "^6.5.0"
+  },
+  "devDependencies": {
+    "@baos/eslint-config": "workspace:*",
+    "@baos/tsconfig": "workspace:*",
+    "eslint": "^9.22.0",
+    "prisma": "^6.5.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}

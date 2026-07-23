@@ -1,0 +1,619 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("BAOS_DATABASE_URL")
+}
+
+/// Infrastructure placeholder for foundation migrations.
+model FoundationMeta {
+  id        String   @id @default("singleton")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("foundation_meta")
+}
+
+model Organization {
+  id                  String               @id @default(uuid())
+  slug                String               @unique
+  name                String
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
+  rawContents         RawContent[]
+  contentItems        ContentItem[]
+  mediaAssets         MediaAsset[]
+  editorialKnowledge  EditorialKnowledge[]
+  domainProfile       DomainProfile?
+  canonicalEntities   CanonicalEntity[]
+  canonicalAliases    CanonicalAlias[]
+  knowledgeNodes      KnowledgeNode[]
+  knowledgeEdges      KnowledgeEdge[]
+  evidence            Evidence[]
+  knowledgeClusters   KnowledgeCluster[]
+  editorialMemories   EditorialMemory[]
+  editorialPackages   EditorialPackage[]
+  editorialPackageAssets EditorialPackageAsset[]
+  creativePlans          CreativePlan[]
+  finalSlideAssets       FinalSlideAsset[]
+  executions          Execution[]
+
+  @@map("organizations")
+}
+
+enum RawContentStatus {
+  pending
+  normalized
+  failed
+}
+
+enum ContentItemType {
+  ARTICLE
+  VIDEO
+  DOCUMENT
+  RSS
+  PODCAST
+  SOCIAL_POST
+  UNKNOWN
+}
+
+enum KnowledgeProcessingStatus {
+  pending
+  processing
+  completed
+  failed
+}
+
+/// Immutable payload exactly as received from a knowledge source.
+model RawContent {
+  id             String           @id @default(uuid())
+  organizationId String           @map("organization_id")
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  source         String
+  sourceUrl      String?          @map("source_url")
+  mimeType       String           @map("mime_type")
+  payload        Json
+  headers        Json?
+  language       String?
+  metadata       Json             @default("{}")
+  status         RawContentStatus @default(pending)
+  contentHash    String           @map("content_hash")
+  fetchedAt      DateTime         @default(now()) @map("fetched_at")
+  errorMessage   String?          @map("error_message") @db.Text
+  contentItems   ContentItem[]
+  editorialKnowledge EditorialKnowledge[]
+
+  @@unique([organizationId, source, contentHash])
+  @@index([organizationId, fetchedAt(sort: Desc)])
+  @@map("raw_contents")
+}
+
+/// Normalized content — may represent article, video, document, etc.
+model ContentItem {
+  id             String          @id @default(uuid())
+  organizationId String          @map("organization_id")
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  rawContentId   String          @map("raw_content_id")
+  rawContent     RawContent      @relation(fields: [rawContentId], references: [id], onDelete: Cascade)
+  source         String
+  sourceUrl      String          @map("source_url")
+  contentType    ContentItemType @default(UNKNOWN) @map("content_type")
+  title          String
+  summary        String?         @db.Text
+  body           String          @db.Text
+  publishedAt    DateTime        @map("published_at")
+  language       String          @default("en")
+  author         String?
+  images         Json            @default("[]")
+  videos         Json            @default("[]")
+  tags           Json            @default("[]")
+  entities       Json            @default("[]")
+  references     Json            @default("[]")
+  metadata       Json            @default("{}")
+  contentHash    String          @map("content_hash")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  mediaAssets    MediaAsset[]
+  editorialKnowledge EditorialKnowledge[]
+  editorialPackages  EditorialPackage[]
+
+  @@unique([organizationId, source, sourceUrl])
+  @@unique([organizationId, contentHash])
+  @@index([organizationId, publishedAt(sort: Desc)])
+  @@map("content_items")
+}
+
+model MediaAsset {
+  id             String      @id @default(uuid())
+  organizationId String      @map("organization_id")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contentItemId  String      @map("content_item_id")
+  contentItem    ContentItem @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+  sourceUrl      String      @map("source_url")
+  localPath      String      @map("local_path")
+  contentHash    String      @map("content_hash")
+  mimeType       String?     @map("mime_type")
+  fileName       String      @map("file_name")
+  alt            String?
+  width          Int?
+  height         Int?
+  position       Int
+  metadata       Json        @default("{}")
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  @@unique([organizationId, contentItemId, sourceUrl])
+  @@index([contentItemId])
+  @@map("media_assets")
+}
+
+/// Staging document produced by Knowledge Extraction Agent — not consumed directly by editorial agents.
+model EditorialKnowledge {
+  id                  String                    @id @default(uuid())
+  organizationId      String                    @map("organization_id")
+  organization        Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contentItemId       String                    @map("content_item_id")
+  contentItem         ContentItem               @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+  rawContentId        String                    @map("raw_content_id")
+  rawContent          RawContent                @relation(fields: [rawContentId], references: [id], onDelete: Cascade)
+  sourceLanguage      String?                   @map("source_language")
+  targetLanguage      String?                   @map("target_language")
+  translatedTitle     String?                   @map("translated_title")
+  translatedSummary   String?                   @map("translated_summary") @db.Text
+  translatedBody      String?                   @map("translated_body") @db.Text
+  facts               Json                      @default("[]")
+  entities            Json                      @default("[]")
+  relationships       Json                      @default("[]")
+  events              Json                      @default("[]")
+  people              Json                      @default("[]")
+  organizations       Json                      @default("[]")
+  locations           Json                      @default("[]")
+  products            Json                      @default("[]")
+  topics              Json                      @default("[]")
+  concepts            Json                      @default("[]")
+  keywords            Json                      @default("[]")
+  timeline            Json                      @default("[]")
+  references          Json                      @default("[]")
+  citations           Json                      @default("[]")
+  knowledgeQuality    String?                   @map("knowledge_quality")
+  technicalDepth      String?                   @map("technical_depth")
+  historicalRelevance String?                   @map("historical_relevance")
+  confidenceScore     Float?                    @map("confidence_score")
+  llmProvider         String?                   @map("llm_provider")
+  llmModel            String?                   @map("llm_model")
+  promptVersion       String?                   @map("prompt_version")
+  processingVersion   String?                   @map("processing_version")
+  processingStatus    KnowledgeProcessingStatus @default(pending) @map("processing_status")
+  processingError     String?                   @map("processing_error") @db.Text
+  metadata            Json                      @default("{}")
+  createdAt           DateTime                  @default(now()) @map("created_at")
+  updatedAt           DateTime                  @updatedAt @map("updated_at")
+  editorialPackages   EditorialPackage[]
+
+  @@unique([organizationId, contentItemId, processingVersion])
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([contentItemId])
+  @@map("editorial_knowledge")
+}
+
+// ─── Editorial Package (Horizon 1 — first editorial loop) ─────────────────
+
+enum EditorialFormat {
+  NEWS
+  EXPLAINER
+  HISTORICAL_COMPARISON
+  TECHNICAL_ANALYSIS
+  TIMELINE
+  CURIOSITY
+}
+
+enum EditorialPackageStatus {
+  completed
+  failed
+}
+
+/// Complete editorial plan ready for image generation — not published content.
+model EditorialPackage {
+  id                   String                 @id @default(uuid())
+  organizationId       String                 @map("organization_id")
+  organization         Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contentItemId        String                 @map("content_item_id")
+  contentItem          ContentItem            @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+  editorialKnowledgeId String                 @map("editorial_knowledge_id")
+  editorialKnowledge   EditorialKnowledge     @relation(fields: [editorialKnowledgeId], references: [id], onDelete: Cascade)
+  editorialTitle       String                 @map("editorial_title")
+  summary              String                 @db.Text
+  objective            String                 @db.Text
+  format               EditorialFormat
+  tone                 String
+  persona              String
+  audience             String
+  mainMessage          String                 @map("main_message") @db.Text
+  hook                 String                 @db.Text
+  slideCount           Int                    @map("slide_count")
+  script               Json                   @default("[]")
+  slideArtDirections   Json                   @default("[]") @map("slide_art_directions")
+  editorialNotes       String?                @map("editorial_notes") @db.Text
+  cta                  String                 @db.Text
+  sources              Json                   @default("[]")
+  confidence           Float
+  metadata             Json                   @default("{}")
+  status               EditorialPackageStatus @default(completed)
+  createdAt            DateTime               @default(now()) @map("created_at")
+  updatedAt            DateTime               @updatedAt @map("updated_at")
+  assets               EditorialPackageAsset[]
+  creativePlan         CreativePlan?
+  finalSlideAssets     FinalSlideAsset[]
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([contentItemId])
+  @@index([editorialKnowledgeId])
+  @@map("editorial_packages")
+}
+
+enum EditorialPackageAssetType {
+  GENERATED_IMAGE
+  SOURCE_IMAGE
+  REFERENCE_IMAGE
+  PRESENTER_IMAGE
+  INFOGRAPHIC
+}
+
+enum EditorialPackageAssetStatus {
+  PENDING
+  GENERATING
+  GENERATED
+  FAILED
+}
+
+/// Generated or referenced media linked to an editorial package slide.
+model EditorialPackageAsset {
+  id                 String                      @id @default(uuid())
+  organizationId     String                      @map("organization_id")
+  organization       Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  editorialPackageId String                      @map("editorial_package_id")
+  editorialPackage   EditorialPackage            @relation(fields: [editorialPackageId], references: [id], onDelete: Cascade)
+  slideIndex         Int                         @map("slide_index")
+  assetType          EditorialPackageAssetType   @map("asset_type")
+  provider           String
+  prompt             String                      @db.Text
+  localPath          String?                     @map("local_path")
+  publicUrl          String?                     @map("public_url")
+  mimeType           String?                     @map("mime_type")
+  status             EditorialPackageAssetStatus @default(PENDING)
+  error              String?                     @db.Text
+  metadata           Json                        @default("{}")
+  createdAt          DateTime                    @default(now()) @map("created_at")
+  updatedAt          DateTime                    @updatedAt @map("updated_at")
+
+  @@unique([editorialPackageId, slideIndex])
+  @@index([organizationId, editorialPackageId])
+  @@map("editorial_package_assets")
+}
+
+enum CreativePlanStatus {
+  DRAFT
+  COMPOSED
+  RENDERING
+  COMPLETED
+  FAILED
+}
+
+model CreativePlan {
+  id                 String             @id @default(uuid())
+  organizationId     String             @map("organization_id")
+  organization       Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  editorialPackageId String             @unique @map("editorial_package_id")
+  editorialPackage   EditorialPackage   @relation(fields: [editorialPackageId], references: [id], onDelete: Cascade)
+  selectedAssets     Json               @default("[]") @map("selected_assets")
+  compositions       Json               @default("[]")
+  prompts            Json               @default("[]")
+  creativePackages   Json               @default("[]") @map("creative_packages")
+  status             CreativePlanStatus @default(DRAFT)
+  metadata           Json               @default("{}")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  @@index([organizationId, editorialPackageId])
+  @@map("creative_plans")
+}
+
+enum FinalSlideAssetStatus {
+  DRAFT
+  GENERATED
+  NEEDS_REVIEW
+  APPROVED
+  FAILED
+}
+
+model FinalSlideAsset {
+  id                 String                @id @default(uuid())
+  organizationId     String                @map("organization_id")
+  organization       Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  editorialPackageId String                @map("editorial_package_id")
+  editorialPackage   EditorialPackage      @relation(fields: [editorialPackageId], references: [id], onDelete: Cascade)
+  slideIndex         Int                   @map("slide_index")
+  localPath          String?               @map("local_path")
+  publicUrl          String?               @map("public_url")
+  width              Int?
+  height             Int?
+  status             FinalSlideAssetStatus @default(DRAFT)
+  metadata           Json                  @default("{}")
+  createdAt          DateTime              @default(now()) @map("created_at")
+  updatedAt          DateTime              @updatedAt @map("updated_at")
+
+  @@unique([editorialPackageId, slideIndex])
+  @@index([organizationId, editorialPackageId])
+  @@map("final_slide_assets")
+}
+
+// ─── Domain Config (DB-ready, replaces YAML) ───────────────────────────────
+
+model DomainProfile {
+  id             String       @id @default(uuid())
+  organizationId String       @unique @map("organization_id")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  slug           String
+  name           String
+  version        String       @default("1.0.0")
+  config         Json         @default("{}")
+  isActive       Boolean      @default(true) @map("is_active")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  @@index([slug])
+  @@map("domain_profiles")
+}
+
+// ─── Identity Resolution Foundation ────────────────────────────────────────
+
+enum CanonicalEntityStatus {
+  active
+  merged
+  deprecated
+}
+
+model CanonicalEntity {
+  id             String                @id @default(uuid())
+  organizationId String                @map("organization_id")
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  entityType     String                @map("entity_type")
+  canonicalName  String                @map("canonical_name")
+  normalizedName String                @map("normalized_name")
+  aliases        Json                  @default("[]")
+  status         CanonicalEntityStatus @default(active)
+  confidence     Float?
+  metadata       Json                  @default("{}")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+  aliasRecords   CanonicalAlias[]
+  knowledgeNodes KnowledgeNode[]
+
+  @@unique([organizationId, entityType, normalizedName])
+  @@index([organizationId, canonicalName])
+  @@map("canonical_entities")
+}
+
+model CanonicalAlias {
+  id             String          @id @default(uuid())
+  organizationId String          @map("organization_id")
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  entityId       String          @map("entity_id")
+  entity         CanonicalEntity @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  alias          String
+  language       String?
+  source         String?
+  confidence     Float?
+  createdAt      DateTime        @default(now()) @map("created_at")
+
+  @@unique([organizationId, entityId, alias])
+  @@index([organizationId, alias])
+  @@map("canonical_aliases")
+}
+
+// ─── Knowledge Graph Foundation ────────────────────────────────────────────
+
+enum KnowledgeNodeType {
+  entity
+  concept
+  event
+  topic
+  unknown
+}
+
+model KnowledgeNode {
+  id                String            @id @default(uuid())
+  organizationId    String            @map("organization_id")
+  organization      Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  nodeType          KnowledgeNodeType @default(unknown) @map("node_type")
+  label             String
+  canonicalEntityId String?           @map("canonical_entity_id")
+  canonicalEntity   CanonicalEntity?  @relation(fields: [canonicalEntityId], references: [id], onDelete: SetNull)
+  metadata          Json              @default("{}")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+  outgoingEdges     KnowledgeEdge[]   @relation("KnowledgeEdgeSource")
+  incomingEdges     KnowledgeEdge[]   @relation("KnowledgeEdgeTarget")
+  evidence          Evidence[]
+
+  @@index([organizationId, label])
+  @@index([canonicalEntityId])
+  @@map("knowledge_nodes")
+}
+
+model KnowledgeEdge {
+  id             String        @id @default(uuid())
+  organizationId String        @map("organization_id")
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sourceNodeId   String        @map("source_node_id")
+  sourceNode     KnowledgeNode @relation("KnowledgeEdgeSource", fields: [sourceNodeId], references: [id], onDelete: Cascade)
+  targetNodeId   String        @map("target_node_id")
+  targetNode     KnowledgeNode @relation("KnowledgeEdgeTarget", fields: [targetNodeId], references: [id], onDelete: Cascade)
+  predicate      String
+  confidence     Float?
+  metadata       Json          @default("{}")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  evidence       Evidence[]
+
+  @@index([organizationId, predicate])
+  @@index([sourceNodeId])
+  @@index([targetNodeId])
+  @@map("knowledge_edges")
+}
+
+model Evidence {
+  id              String         @id @default(uuid())
+  organizationId  String         @map("organization_id")
+  organization    Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  edgeId          String?        @map("edge_id")
+  edge            KnowledgeEdge? @relation(fields: [edgeId], references: [id], onDelete: Cascade)
+  knowledgeNodeId String?        @map("knowledge_node_id")
+  knowledgeNode   KnowledgeNode? @relation(fields: [knowledgeNodeId], references: [id], onDelete: Cascade)
+  contentItemId   String?        @map("content_item_id")
+  sourceUrl       String?        @map("source_url")
+  sourceLabel     String?        @map("source_label")
+  confidence      Float?
+  observedAt      DateTime?      @map("observed_at")
+  metadata        Json           @default("{}")
+  createdAt       DateTime       @default(now()) @map("created_at")
+
+  @@index([organizationId, contentItemId])
+  @@index([edgeId])
+  @@map("evidence")
+}
+
+model KnowledgeCluster {
+  id             String       @id @default(uuid())
+  organizationId String       @map("organization_id")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  label          String
+  description    String?      @db.Text
+  nodeIds        Json         @default("[]") @map("node_ids")
+  metadata       Json         @default("{}")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  @@index([organizationId, label])
+  @@map("knowledge_clusters")
+}
+
+// ─── Editorial Memory Foundation ───────────────────────────────────────────
+
+model EditorialMemory {
+  id             String       @id @default(uuid())
+  organizationId String       @map("organization_id")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  referenceType  String       @map("reference_type")
+  referenceId    String       @map("reference_id")
+  metadata       Json         @default("{}")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  @@index([organizationId, referenceType, referenceId])
+  @@map("editorial_memories")
+}
+
+// ─── Execution Foundation ──────────────────────────────────────────────────
+
+enum ExecutionStatus {
+  pending
+  queued
+  running
+  completed
+  failed
+  cancelled
+}
+
+enum ExecutionTrigger {
+  api
+  cli
+  worker
+  n8n
+  cron
+  workflow
+}
+
+enum ExecutionStepStatus {
+  pending
+  running
+  completed
+  failed
+  skipped
+}
+
+enum ExecutionArtifactType {
+  prompt
+  response
+  image
+  video
+  json
+  log
+  tokens
+  cost
+  other
+}
+
+model Execution {
+  id             String            @id @default(uuid())
+  organizationId String            @map("organization_id")
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  agentId        String?           @map("agent_id")
+  queueName      String?           @map("queue_name")
+  status         ExecutionStatus   @default(pending)
+  trigger        ExecutionTrigger  @default(api)
+  input          Json              @default("{}")
+  output         Json?
+  error          String?           @db.Text
+  metadata       Json              @default("{}")
+  startedAt      DateTime?         @map("started_at")
+  completedAt    DateTime?         @map("completed_at")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+  steps          ExecutionStep[]
+  artifacts      ExecutionArtifact[]
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([status])
+  @@map("executions")
+}
+
+model ExecutionStep {
+  id          String              @id @default(uuid())
+  executionId String              @map("execution_id")
+  execution   Execution           @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  stepIndex   Int                 @map("step_index")
+  agentId     String              @map("agent_id")
+  status      ExecutionStepStatus @default(pending)
+  input       Json?
+  output      Json?
+  error       String?             @db.Text
+  metadata    Json                @default("{}")
+  startedAt   DateTime?           @map("started_at")
+  completedAt DateTime?           @map("completed_at")
+  createdAt   DateTime            @default(now()) @map("created_at")
+  artifacts   ExecutionArtifact[]
+
+  @@index([executionId, stepIndex])
+  @@map("execution_steps")
+}
+
+model ExecutionArtifact {
+  id           String                @id @default(uuid())
+  executionId  String                @map("execution_id")
+  execution    Execution             @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  stepId       String?               @map("step_id")
+  step         ExecutionStep?        @relation(fields: [stepId], references: [id], onDelete: SetNull)
+  artifactType ExecutionArtifactType @map("artifact_type")
+  label        String?
+  content      Json?
+  textContent  String?               @map("text_content") @db.Text
+  mimeType     String?               @map("mime_type")
+  storagePath  String?               @map("storage_path")
+  metadata     Json                  @default("{}")
+  createdAt    DateTime              @default(now()) @map("created_at")
+
+  @@index([executionId])
+  @@index([stepId])
+  @@map("execution_artifacts")
+}

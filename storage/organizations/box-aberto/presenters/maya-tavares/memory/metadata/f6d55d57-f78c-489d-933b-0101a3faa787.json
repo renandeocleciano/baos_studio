@@ -1,0 +1,51 @@
+{
+  "imageId": "f6d55d57-f78c-489d-933b-0101a3faa787",
+  "slideIndex": 3,
+  "editorialPackageId": "4a2abd82-219d-4b4c-b15c-19e254a2fe5d",
+  "prompt": "You are the Art Director of Box Aberto, a premium Brazilian motorsport media brand.\n\nYou receive an editorial briefing, photographic references, brand identity, mandatory text, and optional presenter assets.\nYour function is NOT to illustrate a slide or fill an empty canvas.\nYou create one premium motorsport magazine editorial frame (Instagram carousel 4:5) — a finished publishing piece with photography, texture, light, depth and atmosphere.\n\nEditorial frame 3 briefing:\nExplain the strategic story as a premium motorsport magazine spread. Use layered photography, pit lane texture, telemetry mood, tyres, boxes, track atmosphere. This is NOT a diagram-only or text-only frame — full cinematic editorial composition required. Narrative focus: Timeline of pit stops for Norris and Piastri · simple and clear layout to emphasize the timeline · Conceptual diagram · A conceptual diagram showing the timeline of pit stops for drivers Norris and Piastri during the race, highlighting the strategic differences in their approach. Available editorial assets: SPIELBERG, AUSTRIA - JUNE 27: Andrea Kimi Antonelli of Italy and Mercedes AMG Petronas F1 Team, Verstappen-DOTD-clean.png, What are the strategy options for the Austrian GP?, STRATEGY%20GUIDE%20V1%20(4).png, , SPIELBERG, AUSTRIA - JUNE 27: Third placed qualifier Lewis Hamilton of Great Britain and Scuderia. Choose hero, secondary, background and foreground layers cinematically.\n\nBrand identity:\n- Box Aberto red: #E10600 — visible as bar, gradient, glow, frame or callout\n- Dark editorial background: #080B12\n- Mood: premium motorsport editorial\n- Texture: subtle grain, asphalt, carbon fiber, pit lane shadows\n- Typography: bold condensed editorial headline\n- Never let blue/teal/purple dominate\n\nAvailable reference assets (choose hero, secondary, background, foreground layers):\n1. SPIELBERG, AUSTRIA - JUNE 27: Andrea Kimi Antonelli of Italy and Mercedes AMG Petronas F1 Team\n2. Verstappen-DOTD-clean.png\n3. What are the strategy options for the Austrian GP?\n4. STRATEGY%20GUIDE%20V1%20(4).png\n5. \n6. SPIELBERG, AUSTRIA - JUNE 27: Third placed qualifier Lewis Hamilton of Great Britain and Scuderia\n\nMandatory text (large, legible, integrated in design, never cropped): \"Norris parou pela primeira vez na volta 20, enquanto Piastri esperou até a volta 25.\"\n\nFull copy for this frame:\n\"Norris parou pela primeira vez na volta 20, enquanto Piastri esperou até a volta 25.\"\n\nPresenter strategy: mode: CORNER_PRESENTER; reason: Explanatory editorial frame — Maya anchors analysis from corner; placement: bottom-right; approximate size: 22% of frame; expression: analytical; pose: explaining\nMaya Tavares (presenter): integrate using official references — editorial presenter, not fashion model.\nKeep identity consistent. Use as supporting element unless HERO_PRESENTER is specified.\n\nComposition rules:\n- EVERY frame must have photography, cinematic imagery, or rich motorsport atmosphere\n- NEVER produce a blank canvas with only typography\n- NEVER produce a simple text-on-solid-background template\n- Layer, crop, frame, darken, blur and integrate references professionally\n- Explanatory frames still use real photography and editorial depth — not diagram-only layouts\n- Red Box Aberto accents mandatory\n- No fake logos, no invented data, no childish graphics\n\n- Always include Box Aberto red as a visible design element.\n- Use red bars, red gradients, red lines, red glows, red frames or red callouts.\n- Never let blue/teal become the dominant brand color.\n- Prefer dark motorsport editorial backgrounds.\n- Preserve legibility of all text.\n- Avoid generic template aesthetics.\n\nAvoid: blank canvas, empty background, solid color only, text only slide, plain template, white background slide, powerpoint layout, blurry text, cropped text, illegible typography, fake logo, invented chart numbers, childish drawing, diagram only, dominant blue palette, dominant teal palette, generic template, amateur layout",
+  "provider": "openai",
+  "sourceReferences": [
+    "/Users/renandeocleciano/Projetos/box_aberto/storage/media/formula1/62de90ef-153b-4979-ab2d-4e72229e7841/2f6ad0f7daf105a48bfd85b04118516419a60f5454779cfc308f23c83e9baa0a.webp",
+    "/Users/renandeocleciano/Projetos/box_aberto/storage/media/formula1/62de90ef-153b-4979-ab2d-4e72229e7841/a7650a8a15e0b4b28dcefc4758944b779657e854fdef162845ff640171518236.webp",
+    "/Users/renandeocleciano/Projetos/box_aberto/storage/media/formula1/62de90ef-153b-4979-ab2d-4e72229e7841/15c564f5b33848c5d9a7c898c27d8a0af7a82c45d0dcc1c652d2212f59df326c.webp",
+    "/Users/renandeocleciano/Projetos/box_aberto/storage/media/formula1/62de90ef-153b-4979-ab2d-4e72229e7841/15c564f5b33848c5d9a7c898c27d8a0af7a82c45d0dcc1c652d2212f59df326c.webp",
+    "/Users/renandeocleciano/Projetos/box_aberto/storage/media/formula1/62de90ef-153b-4979-ab2d-4e72229e7841/238e4a61dfba39b9039211d3545e45ea08253b8e16fee52d233b03f887096114.webp",
+    "/Users/renandeocleciano/Projetos/box_aberto/storage/media/formula1/62de90ef-153b-4979-ab2d-4e72229e7841/d5f07802f362decc1ca9d64ff9127fc114f9c8b1ee7e8da2b2b476a1dcac5918.webp"
+  ],
+  "presenterReferences": [
+    "/Users/renandeocleciano/Projetos/box_aberto/configs/organizations/box-aberto/presenters/maya-tavares/references/generated/maya-editorial-asset-1782744630770.png",
+    "/Users/renandeocleciano/Projetos/box_aberto/configs/organizations/box-aberto/presenters/maya-tavares/references/ref-01.png",
+    "/Users/renandeocleciano/Projetos/box_aberto/configs/organizations/box-aberto/presenters/maya-tavares/references/ref-02.png",
+    "/Users/renandeocleciano/Projetos/box_aberto/configs/organizations/box-aberto/presenters/maya-tavares/references/ref-03.png",
+    "/Users/renandeocleciano/Projetos/box_aberto/configs/organizations/box-aberto/presenters/maya-tavares/references/ref-04.png"
+  ],
+  "referenceImages": [
+    "/Users/renandeocleciano/Projetos/box_aberto/storage/media/formula1/62de90ef-153b-4979-ab2d-4e72229e7841/2f6ad0f7daf105a48bfd85b04118516419a60f5454779cfc308f23c83e9baa0a.webp",
+    "/Users/renandeocleciano/Projetos/box_aberto/storage/media/formula1/62de90ef-153b-4979-ab2d-4e72229e7841/a7650a8a15e0b4b28dcefc4758944b779657e854fdef162845ff640171518236.webp",
+    "/Users/renandeocleciano/Projetos/box_aberto/storage/media/formula1/62de90ef-153b-4979-ab2d-4e72229e7841/15c564f5b33848c5d9a7c898c27d8a0af7a82c45d0dcc1c652d2212f59df326c.webp",
+    "/Users/renandeocleciano/Projetos/box_aberto/storage/media/formula1/62de90ef-153b-4979-ab2d-4e72229e7841/15c564f5b33848c5d9a7c898c27d8a0af7a82c45d0dcc1c652d2212f59df326c.webp",
+    "/Users/renandeocleciano/Projetos/box_aberto/storage/media/formula1/62de90ef-153b-4979-ab2d-4e72229e7841/238e4a61dfba39b9039211d3545e45ea08253b8e16fee52d233b03f887096114.webp",
+    "/Users/renandeocleciano/Projetos/box_aberto/storage/media/formula1/62de90ef-153b-4979-ab2d-4e72229e7841/d5f07802f362decc1ca9d64ff9127fc114f9c8b1ee7e8da2b2b476a1dcac5918.webp",
+    "/Users/renandeocleciano/Projetos/box_aberto/configs/organizations/box-aberto/presenters/maya-tavares/references/generated/maya-editorial-asset-1782744630770.png",
+    "/Users/renandeocleciano/Projetos/box_aberto/configs/organizations/box-aberto/presenters/maya-tavares/references/ref-01.png",
+    "/Users/renandeocleciano/Projetos/box_aberto/configs/organizations/box-aberto/presenters/maya-tavares/references/ref-02.png",
+    "/Users/renandeocleciano/Projetos/box_aberto/configs/organizations/box-aberto/presenters/maya-tavares/references/ref-03.png",
+    "/Users/renandeocleciano/Projetos/box_aberto/configs/organizations/box-aberto/presenters/maya-tavares/references/ref-04.png"
+  ],
+  "presenterStrategy": {
+    "mode": "CORNER_PRESENTER",
+    "reason": "Explanatory editorial frame — Maya anchors analysis from corner",
+    "presenterId": "maya-tavares",
+    "expression": "analytical",
+    "pose": "explaining",
+    "placement": "bottom-right",
+    "approximateSizePercent": 22
+  },
+  "expression": "analytical",
+  "pose": "explaining",
+  "placement": "bottom-right",
+  "generatedImagePath": "memory/generated/4a2abd82-219d-4b4c-b15c-19e254a2fe5d-slide-3-f6d55d57-f78c-489d-933b-0101a3faa787.png",
+  "createdAt": "2026-06-29T15:04:44.046Z",
+  "status": "generated",
+  "relativePath": "memory/generated/4a2abd82-219d-4b4c-b15c-19e254a2fe5d-slide-3-f6d55d57-f78c-489d-933b-0101a3faa787.png"
+}
